@@ -1,7 +1,11 @@
 /**
  * Seed a Sanity dataset with KBCF's approved content (site settings, home page,
- * about page, leadership, testimonial).
+ * about page, leadership, testimonial, Dream Center outreach programs).
  * Idempotent: uses fixed _ids + createOrReplace, so re-running is safe.
+ *
+ * IDs must NEVER contain a dot. Sanity hides dotted IDs (e.g. "leader.lj") from
+ * unauthenticated reads, and the website reads without a token, so a dotted
+ * document is invisible to the site. IDs here match lib/content/seed.ts.
  *
  * Usage:
  *   NEXT_PUBLIC_SANITY_PROJECT_ID=xxx NEXT_PUBLIC_SANITY_DATASET=production \
@@ -87,13 +91,13 @@ const docs = [
     ],
   },
   {
-    _id: "speaker.lj",
+    _id: "spk-lj",
     _type: "speaker",
     name: "Dr. LJ Jennings",
     role: "Founder & Senior Pastor",
   },
   {
-    _id: "leader.lj",
+    _id: "ldr-lj",
     _type: "leader",
     name: "Dr. LJ Jennings",
     role: "Founder & Senior Pastor",
@@ -101,7 +105,7 @@ const docs = [
     order: 1,
   },
   {
-    _id: "leader.karen",
+    _id: "ldr-karen",
     _type: "leader",
     name: "Dr. Karen Jennings",
     role: "Co-Pastor",
@@ -109,13 +113,32 @@ const docs = [
     order: 2,
   },
   {
-    _id: "testimonial.brenda",
+    _id: "tst-brenda",
     _type: "testimonial",
     quote: "At KBCF I am making a difference in my community through my ministry work. I love serving and helping others at KBCF.",
     attribution: "Brenda H.",
   },
+  // Dream Center outreach programs — owner-supplied facts, copied verbatim from
+  // lib/content/seed.ts. Photos are added in the Studio.
+  { _id: "op-feeding", _type: "outreachProgram", name: "Feeding Families", stat: "500+", statLabel: "households · 25,000+ lbs of food weekly", schedule: "Thursdays 11 AM", serveCta: "Serve on Thursdays", order: 1 },
+  { _id: "op-thanksgiving", _type: "outreachProgram", name: "Thanksgiving Turkey Giveaway", stat: "1,000+", statLabel: "turkeys given annually", serveCta: "Volunteer", order: 2 },
+  { _id: "op-b2s", _type: "outreachProgram", name: "Back to School Bash", stat: "700+", statLabel: "students served", serveCta: "Volunteer", order: 3 },
+  { _id: "op-recovery", _type: "outreachProgram", name: "Celebrate Recovery", description: "A Christ-centered recovery community.", serveCta: "Get involved", order: 4 },
+  { _id: "op-sober", _type: "outreachProgram", name: "Men's Sober-Living Home", description: "A sober-living home for men rebuilding their lives.", serveCta: "Learn more", order: 5 },
+  { _id: "op-streets", _type: "outreachProgram", name: "Take It to the Streets", description: "Meals for our homeless neighbors at People's Park, Berkeley.", serveCta: "Serve a meal", order: 6 },
+  { _id: "op-health", _type: "outreachProgram", name: "Free Health Fair", description: "Free health resources for the community.", serveCta: "Volunteer", order: 7 },
+  { _id: "op-cleanup", _type: "outreachProgram", name: "Neighborhood Clean-Ups", description: "Monthly clean-ups around our Oakland neighborhoods.", schedule: "Monthly", serveCta: "Join a clean-up", order: 8 },
 ];
 
-const tx = docs.reduce((t, doc) => t.createOrReplace(doc), client.transaction());
+// Dotted IDs written by an earlier version of this script (invisible to the
+// site, see above). Deleted only if present, so re-running stays safe.
+const LEGACY_IDS = ["speaker.lj", "leader.lj", "leader.karen", "testimonial.brenda"];
+const legacyAndDrafts = LEGACY_IDS.flatMap((id) => [id, `drafts.${id}`]);
+const stale = await client.fetch(`*[_id in $ids]._id`, { ids: legacyAndDrafts }, { perspective: "raw" });
+
+let tx = docs.reduce((t, doc) => t.createOrReplace(doc), client.transaction());
+tx = stale.reduce((t, id) => t.delete(id), tx);
 const res = await tx.commit();
-console.log(`Seeded ${res.results.length} documents into ${projectId}/${dataset}.`);
+console.log(`Seeded ${docs.length} documents into ${projectId}/${dataset}.`);
+console.log(stale.length ? `Deleted ${stale.length} legacy dotted-ID document(s): ${stale.join(", ")}` : "No legacy dotted-ID documents to delete.");
+console.log(`Transaction ${res.transactionId}: ${res.results.length} mutation(s).`);
