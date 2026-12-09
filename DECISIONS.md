@@ -102,8 +102,9 @@ prop, unused ticker CSS.
 - `lib/site-url.ts` is now the single source for the canonical URL (layout,
   JSON-LD, sitemap, robots). Order: `NEXT_PUBLIC_SITE_URL` → Vercel's
   `VERCEL_PROJECT_PRODUCTION_URL` → placeholder.
-- Indexing is tied to `NEXT_PUBLIC_SITE_URL`: unset = `noindex, nofollow` meta +
-  `robots.txt` `Disallow: /`. Reason: the `*.vercel.app` production URL is public
+- Indexing is ON only when `NEXT_PUBLIC_SITE_URL` names a real domain. Unset, or
+  a `*.vercel.app` / `.example` host (Vercel currently has it set to the
+  vercel.app URL) = `noindex, nofollow` meta + `robots.txt` `Disallow: /`. Reason: the `*.vercel.app` production URL is public
   and still shows sample sermons/events/groups; it should not compete with the
   church's real site in Google before cutover.
 - Launch flips it by setting `NEXT_PUBLIC_SITE_URL=https://kingdombuilderscf.org`
