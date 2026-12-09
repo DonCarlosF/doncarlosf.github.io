@@ -19,7 +19,7 @@ point DNS — it's for review only.
 
 | Variable | Enables |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Correct metadata/sitemap/OG URLs |
+| `NEXT_PUBLIC_SITE_URL` | Real canonical domain; also turns search indexing on. Leave unset on staging (site stays noindex) |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Live CMS + `/studio` |
 | `STAFF_EMAIL`, `RESEND_API_KEY` | Connect/contact form → staff email |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | Plausible analytics (loads only when set) |

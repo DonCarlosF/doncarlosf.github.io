@@ -97,3 +97,14 @@ chain (type/schema/query/seed), `lib/integrations/planningcenter.ts` (+ its
 `next.config` image host and env vars — KBCF is CMS-native for events/groups),
 the theme system (4 themes, switcher, `useTheme`), Header's unused `churchName`
 prop, unused ticker CSS.
+
+## Staging stays out of search (release candidate, 2026-12-09)
+- `lib/site-url.ts` is now the single source for the canonical URL (layout,
+  JSON-LD, sitemap, robots). Order: `NEXT_PUBLIC_SITE_URL` → Vercel's
+  `VERCEL_PROJECT_PRODUCTION_URL` → placeholder.
+- Indexing is tied to `NEXT_PUBLIC_SITE_URL`: unset = `noindex, nofollow` meta +
+  `robots.txt` `Disallow: /`. Reason: the `*.vercel.app` production URL is public
+  and still shows sample sermons/events/groups; it should not compete with the
+  church's real site in Google before cutover.
+- Launch flips it by setting `NEXT_PUBLIC_SITE_URL=https://kingdombuilderscf.org`
+  and redeploying. Verified locally in all three modes.
