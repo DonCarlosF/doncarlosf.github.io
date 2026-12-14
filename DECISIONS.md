@@ -77,9 +77,35 @@
 - **GA4 alternative:** swap the Script tag for gtag.js keyed on `NEXT_PUBLIC_GA_ID`;
   GA4 would likely need a consent banner — Plausible avoids that entirely.
 
+## Upcoming events roll forward (2026-09-24)
+
+- A recurrence string means "this gathering repeats weekly." The upcoming list
+  and homepage banner use the next America/Los_Angeles occurrence, not the
+  original anchor date. One-off events leave the list 12 hours after `start`.
+  The old fallback that dumped every past event onto the page when nothing was
+  upcoming is gone — an empty calendar stays empty.
+- Seed anchors for Saturday Morning Prayer and Wednesday Bible Study were stored
+  an hour (and, for Wednesday, several hours) off the times already printed in
+  `serviceTimes` and the recurrence labels. Those instants now match 9:00 AM and
+  7:00 PM Pacific. No new service was added.
+- The calendar paints a weekly event on every matching church-local weekday
+  after the series starts, and opens on the current month.
+
 ## Dead code removed (Task 8)
 `page` schema + type, `upcomingEventsQuery`/`eventBySlugQuery`, the `heroVideoUrl`
 chain (type/schema/query/seed), `lib/integrations/planningcenter.ts` (+ its
 `next.config` image host and env vars — KBCF is CMS-native for events/groups),
 the theme system (4 themes, switcher, `useTheme`), Header's unused `churchName`
 prop, unused ticker CSS.
+
+## Staging stays out of search (release candidate, 2026-12-09)
+- `lib/site-url.ts` is now the single source for the canonical URL (layout,
+  JSON-LD, sitemap, robots). Order: `NEXT_PUBLIC_SITE_URL` → Vercel's
+  `VERCEL_PROJECT_PRODUCTION_URL` → placeholder.
+- Indexing is ON only when `NEXT_PUBLIC_SITE_URL` names a real domain. Unset, or
+  a `*.vercel.app` / `.example` host (Vercel currently has it set to the
+  vercel.app URL) = `noindex, nofollow` meta + `robots.txt` `Disallow: /`. Reason: the `*.vercel.app` production URL is public
+  and still shows sample sermons/events/groups; it should not compete with the
+  church's real site in Google before cutover.
+- Launch flips it by setting `NEXT_PUBLIC_SITE_URL=https://kingdombuilderscf.org`
+  and redeploying. Verified locally in all three modes.

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site-url";
 import { getSermons, getEvents, getBlogPosts, getSeriesList } from "@/lib/content";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL || "https://kingdombuilders.example";
+const base = siteUrl;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = ["", "/about", "/new-here", "/watch", "/watch/series", "/give", "/events", "/groups", "/dream-center", "/blog", "/contact", "/search"];

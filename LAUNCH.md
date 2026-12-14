@@ -34,7 +34,7 @@ Set in Vercel → Project → Settings → Environment Variables (Production):
 
 | Variable | Value | Required for |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://kingdombuilderscf.org` | canonical URLs, sitemap, OG |
+| `NEXT_PUBLIC_SITE_URL` | `https://kingdombuilderscf.org` | canonical URLs, sitemap, OG, **and turns search indexing on** (leave unset until cutover) |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | from §1 | CMS + `/studio` |
 | `NEXT_PUBLIC_SANITY_DATASET` | `production` | CMS |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | `2024-10-01` | CMS (optional, has default) |
